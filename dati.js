@@ -18,7 +18,7 @@
    --------------------------------------------------------------------- */
 const PROMO = [
   {
-    titolo: "Promo Teodora",
+    titolo: "Drink & Shot",
     etichetta: "Sempre valida",
     voci: [
       ["1 drink + shot", "6"],
