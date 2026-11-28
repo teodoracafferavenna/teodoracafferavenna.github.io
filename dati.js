@@ -28,21 +28,52 @@ const PROMO = [
       ["15 shot", "15"],
     ],
   },
+];
 
-  /* ESEMPIO di promo del periodo — cambia i testi e metti attiva: true */
+/* =====================================================================
+   EVENTI & PROMO DEL MESE  (sezione blu "Questo mese")
+   ---------------------------------------------------------------------
+   Per aggiungere un evento: copia un blocco { ... }, incollalo dentro
+   le parentesi [ ], cambia i testi e togli "attiva: false".
+   Tutti i campi sono facoltativi, usa solo quelli che servono:
+     tipo        etichetta oro piccola: "Evento", "Promo del mese", "Live"...
+     titolo      nome dell'evento
+     quando      testo libero: "Sabato 13 dicembre · ore 21"
+     testo       due righe di descrizione
+     immagine    locandina: caricala nella cartella img e scrivi
+                 "img/nomefile.jpg" (rispetta maiuscole/minuscole)
+     voci        righe di prezzo come nelle promo: ["2 Spritz", "10"]
+     fino_al     "AAAA-MM-GG": il giorno dopo l'evento sparisce da solo
+     dal         "AAAA-MM-GG": compare solo da quel giorno
+     attiva      false = nascosto (comodo per prepararlo in anticipo)
+   Se non c'è nessun evento attivo, la sezione mostra il link a Instagram.
+   ===================================================================== */
+const EVENTI = [
+
+  /* ---- ESEMPIO 1: evento con locandina (togli attiva:false per vederlo) ---- */
   {
     attiva: false,
+    tipo: "Evento",
+    titolo: "Serata live",
+    quando: "Sabato 13 dicembre · ore 21",
+    testo: "Musica dal vivo in piazza. Ingresso libero.",
+    immagine: "img/locandina-live.jpg",
+    fino_al: "2026-12-13",
+  },
+
+  /* ---- ESEMPIO 2: promo del mese senza immagine ---- */
+  {
+    attiva: false,
+    tipo: "Promo di dicembre",
     titolo: "Aperitivo Bizantino",
-    etichetta: "Ogni giovedì · 18–21",
-    giorni: [4],
-    dal: "2026-12-01",
-    al: "2027-01-31",
+    quando: "Ogni giovedì · 18–21",
     voci: [
       ["Spritz + stuzzichini", "6"],
       ["2 Spritz", "10"],
     ],
-    nota: "Valida al tavolo e al banco.",
+    fino_al: "2026-12-31",
   },
+
 ];
 
 /* ---------------------------------------------------------------------

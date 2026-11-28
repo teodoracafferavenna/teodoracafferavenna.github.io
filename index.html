@@ -37,8 +37,8 @@
   .hero > *{position:relative}
   .logo{width:min(46vw,190px);height:auto;display:block;margin:0 auto -4px;filter:drop-shadow(0 4px 10px rgba(12,27,58,.25))}
   .brand{font-family:"Prata",serif;font-weight:400;line-height:.9;letter-spacing:.02em}
-  .brand small{display:block;color:var(--gold);font-size:clamp(28px,9vw,44px);letter-spacing:.06em}
-  .brand span{display:block;color:var(--navy);font-size:clamp(50px,15vw,88px);margin-top:-6px}
+  .brand span{display:block;color:var(--navy);font-size:clamp(50px,15vw,88px);margin-top:6px}
+  .brand small{display:block;color:var(--gold);font-size:clamp(22px,6.5vw,34px);letter-spacing:.38em;margin:6px 0 0 .38em;text-transform:uppercase}
   .tag{display:inline-block;margin-top:14px;background:var(--slate);color:#fff;padding:8px 22px;
     font-family:"Saira Condensed";font-weight:600;font-size:17px;letter-spacing:.14em;text-transform:uppercase;
     text-shadow:0 1px 0 rgba(0,0,0,.35)}
@@ -77,6 +77,25 @@
   .dots i{width:9px;height:9px;background:var(--slate);opacity:.45;transform:rotate(45deg)}
   .dots i.on{background:var(--gold);opacity:1}
 
+  /* ---------- EVENTI / PROMO DEL MESE ---------- */
+  .eventi{padding:30px 22px 6px;background:var(--navy);color:var(--cream);margin-top:22px;position:relative}
+  .eventi::before{content:"";position:absolute;inset:0;background:url(img/mosaico.jpg) center/300px;opacity:.12;pointer-events:none}
+  .eventi > *{position:relative}
+  .eventi .cat-h h2{color:var(--cream)}
+  .eventi .cat-h small{color:var(--gold)}
+  .eventi .cat-h::after{background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 10px,var(--cream) 10px 18px,transparent 18px 20px)}
+  .ev{background:var(--cream);color:var(--ink);border:3px solid var(--gold);margin-bottom:18px}
+  .ev img{display:block;width:100%;height:auto;border-bottom:3px solid var(--gold)}
+  .ev-body{padding:16px 16px 18px}
+  .ev-tipo{display:inline-block;background:var(--gold);color:var(--navy);font-family:"Saira Condensed";font-weight:600;
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;margin-bottom:8px}
+  .ev h3{font-family:"Prata",serif;font-weight:400;font-size:28px;line-height:1.1}
+  .ev-quando{font-family:"Saira Condensed";font-weight:600;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d);margin-top:4px}
+  .ev p{margin-top:8px;font-size:16px;line-height:1.4;color:#33405e}
+  .ev .bar{font-size:clamp(20px,6vw,26px)}
+  .ev-vuoto{text-align:center;padding:6px 10px 26px;font-size:16px;opacity:.85}
+  .ev-vuoto a{color:var(--gold)}
+
   /* ---------- MENU ---------- */
   section.cat{padding:30px 22px 8px}
   .cat-h{text-align:center;margin-bottom:16px}
@@ -113,7 +132,7 @@
 
   <header class="hero">
     <img class="logo" src="img/logo.png" alt="Logo Teodora Caffè" width="640" height="640">
-    <h1 class="brand"><small>Caffè</small><span>TEODORA</span></h1>
+    <h1 class="brand"><span>TEODORA</span><small>Caffè</small></h1>
     <div class="tag">Il nostro menù</div>
   </header>
   <div class="tiles"></div>
@@ -124,6 +143,11 @@
     <div class="cat-h" style="padding:0 22px"><small>Da non perdere</small><h2>Le promo</h2></div>
     <div class="promo-track" id="promoTrack"></div>
     <div class="dots" id="dots"></div>
+  </section>
+
+  <section id="eventi" class="eventi" aria-label="Eventi e promo del mese">
+    <div class="cat-h"><small>Questo mese</small><h2>Eventi &amp; Novità</h2></div>
+    <div id="eventiList"></div>
   </section>
 
   <main id="menu"></main>
@@ -188,6 +212,23 @@
     }
   }
 
+  /* ---------- EVENTI / PROMO DEL MESE ---------- */
+  const eventi = (typeof EVENTI !== "undefined" ? EVENTI : []).filter(e =>
+    e.attiva !== false && (!e.dal || ymd >= e.dal) && (!e.fino_al || ymd <= e.fino_al));
+  const barre = v => (v||[]).map(([d,pr]) => `<div class="bar">${esc(d)}${pr!==undefined&&pr!==""?` <b>${esc(String(pr).replace(".",","))}€</b>`:''}</div>`).join("");
+  $("#eventiList").innerHTML = eventi.length ? eventi.map(e => `
+    <article class="ev">
+      ${e.immagine ? `<img src="${esc(e.immagine)}" alt="${esc(e.titolo||"")}" loading="lazy">` : ''}
+      <div class="ev-body">
+        ${e.tipo ? `<span class="ev-tipo">${esc(e.tipo)}</span>` : ''}
+        ${e.titolo ? `<h3>${esc(e.titolo)}</h3>` : ''}
+        ${e.quando ? `<div class="ev-quando">${esc(e.quando)}</div>` : ''}
+        ${e.testo ? `<p>${esc(e.testo)}</p>` : ''}
+        ${barre(e.voci)}
+      </div>
+    </article>`).join("")
+    : `<p class="ev-vuoto">Nuovi eventi in arrivo! Seguici su Instagram<br><a href="https://instagram.com/${esc(LOCALE.instagram)}" target="_blank" rel="noopener">@${esc(LOCALE.instagram)}</a></p>`;
+
   /* ---------- MENU ---------- */
   $("#menu").innerHTML = MENU.map(c => `
     <section class="cat" id="${c.id}">
@@ -207,7 +248,7 @@
     </section>`).join("");
 
   /* ---------- NAV ---------- */
-  const voci = [...(promoVisibili.length?[{id:"promo",titolo:"Promo"}]:[]), ...MENU.map(c=>({id:c.id,titolo:c.titolo.split(" & ")[0]}))];
+  const voci = [...(promoVisibili.length?[{id:"promo",titolo:"Promo"}]:[]), {id:"eventi",titolo:"Eventi"}, ...MENU.map(c=>({id:c.id,titolo:c.titolo.split(" & ")[0]}))];
   const ul = $("#nav"), navBar = document.querySelector("nav");
   ul.innerHTML = voci.map(v=>`<li><a href="#${v.id}">${esc(v.titolo)}</a></li>`).join("");
   const links = [...ul.querySelectorAll("a")];
