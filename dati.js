@@ -63,13 +63,12 @@ const EVENTI = [
 
   /* ---- ESEMPIO 2: promo del mese senza immagine ---- */
   {
-    attiva: false,
-    tipo: "Promo di dicembre",
-    titolo: "Aperitivo Bizantino",
-    quando: "Ogni giovedì · 18–21",
+    attiva: true,
+    tipo: "Special Dicembre",
+    titolo: "Special Dicembre",
+    quando: "Tutto il mese di dicembre",
     voci: [
-      ["Spritz + stuzzichini", "6"],
-      ["2 Spritz", "10"],
+      ["Il Bizantino", "6"],
     ],
     fino_al: "2026-12-31",
   },
