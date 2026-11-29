@@ -64,8 +64,8 @@ const EVENTI = [
   /* ---- ESEMPIO 2: promo del mese senza immagine ---- */
   {
     attiva: true,
-    tipo: "Special Dicembre",
-    titolo: "Special Dicembre",
+    tipo: "Special del Mese",
+    titolo: "Dicembre",
     quando: "Tutto il mese di dicembre",
     voci: [
       ["Il Bizantino", "6"],
