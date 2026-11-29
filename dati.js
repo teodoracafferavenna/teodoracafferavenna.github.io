@@ -68,7 +68,7 @@ const EVENTI = [
     titolo: "Dicembre",
     quando: "Tutto il mese di dicembre",
     voci: [
-      ["Il Bizantino", "6"],
+      ["Il Bizantino", "5"],
     ],
     immagine: "img/il-bizantino.jpg",
     fino_al: "2026-12-31",
