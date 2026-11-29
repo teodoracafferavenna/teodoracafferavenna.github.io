@@ -70,6 +70,7 @@ const EVENTI = [
     voci: [
       ["Il Bizantino", "6"],
     ],
+    immagine: "img/il-bizantino.jpg",
     fino_al: "2026-12-31",
   },
 
