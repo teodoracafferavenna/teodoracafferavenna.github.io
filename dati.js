@@ -148,6 +148,9 @@ const MENU = [
       { titolo: "Amari", colonne: ["Mezzo", "Intero"], voci: [
         ["Amari e digestivi", 3, 4],
       ]},
+      { titolo: "Punch", voci: [
+        ["Punch caldo", 4, "Rum · Mandarino · Arancia"],
+      ]},
       { titolo: "Grappe", voci: [
         ["Grappa bianca", 4],
         ["Grappa barricata", 4],
@@ -177,6 +180,7 @@ const MENU = [
         ["Caffè · Orzo · Macchiato", 1.3],
         ["Caffè corretto", 1.8],
         ["Caffè al ginseng", 1.8],
+        ["Cappuccino", 1.8],
         ["Tè · Infusi · Camomilla", 1.5],
         ["Caffè shakerato", 3],
         ["Caffè shakerato corretto", 4],
