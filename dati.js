@@ -182,6 +182,7 @@ const MENU = [
         ["Caffè al ginseng", 1.8],
         ["Cappuccino", 1.8],
         ["Tè · Infusi · Camomilla", 1.5],
+        ["Cioccolata calda", 3.5],
         ["Caffè shakerato", 3],
         ["Caffè shakerato corretto", 4],
       ]},
