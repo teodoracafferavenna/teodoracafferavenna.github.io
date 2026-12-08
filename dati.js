@@ -130,7 +130,7 @@ const MENU = [
     id: "vini", titolo: "Vini & Bollicine", sopra: "La cantina",
     gruppi: [
       { colonne: ["Calice", "Bottiglia"], voci: [
-        ["Bianco fermo", 4, 15, "Soave · Falanghina"],
+        ["Bianco fermo", 5, 15, "Soave · Falanghina"],
         ["Bianco frizzante", 4, 15, "Brut · Extra Dry"],
         ["Rosso", 4, 15, "Sangiovese · Cabernet"],
         ["Prosecco DOC", 5, 20],
