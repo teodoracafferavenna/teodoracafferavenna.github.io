@@ -184,6 +184,7 @@ const MENU = [
         ["Tè · Infusi · Camomilla", 1.5],
         ["Cioccolata calda", 3.5],
         ["Caffè shakerato", 3],
+        ["Irish Coffee", 3.5],
         ["Caffè shakerato corretto", 4],
       ]},
     ],
