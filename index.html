@@ -153,40 +153,50 @@
   </footer>
 </div>
 
-<script src="dati.js"></script>
 <script>
-(function(){
+(async function(){
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const prezzo = v => Number.isInteger(v) ? v + ",00" : v.toFixed(2).replace(".", ",");
-  // numero -> "€ 6,00" ; "da 7" -> "da € 7,00" ; altro testo -> così com'è
+  // "6" / "6,5" -> "€ 6,00" / "€ 6,50" ; "da 7" -> "da € 7,00" ; altro testo -> così com'è
   const prezzoHtml = (v, cls="p") => {
-    if (v === null || v === undefined || v === "") return `<span class="${cls} t"></span>`;
+    if (v === null || v === undefined || String(v).trim() === "") return `<span class="${cls} t"></span>`;
     if (typeof v === "number") return `<span class="${cls}">${prezzo(v)}</span>`;
     if (/^\s*\d+(?:[.,]\d+)?\s*$/.test(v)) return `<span class="${cls}">${prezzo(parseFloat(v.replace(",",".")))}</span>`;
     const m = String(v).match(/^\s*da\s+(\d+(?:[.,]\d+)?)\s*$/i);
     if (m) return `<span class="${cls} t">da&nbsp;€&nbsp;${prezzo(parseFloat(m[1].replace(",",".")))}</span>`;
     return `<span class="${cls} t">${esc(v)}</span>`;
   };
-  // righe nome -> prezzo, stesse del listino (usate da promo ed eventi)
-  const righe = v => (v||[]).map(([d,pr,nota]) =>
-    `<div class="row"><div class="n">${esc(d)}${nota?`<em>${esc(nota)}</em>`:''}</div>${prezzoHtml(pr)}</div>`).join("");
+  const riga = (v, cls="p") => `<div class="row"><div class="n">${esc(v.nome||"")}${v.nota?`<em>${esc(v.nota)}</em>`:''}</div>${(v.prezzi||[""]).map(x=>prezzoHtml(x,cls)).join("")}</div>`;
+  const righe = vv => (vv||[]).map(v => riga(v)).join("");
+
+  // carica i dati (sempre freschi, niente cache)
+  let D;
+  try {
+    const r = await fetch("dati.json?v=" + Date.now(), {cache:"no-store"});
+    D = await r.json();
+  } catch(e) {
+    $("#menu").innerHTML = '<p style="padding:30px;text-align:center">Menù non disponibile, riprova tra poco.</p>';
+    return;
+  }
+  const LOCALE = D.locale || {}, MENU = D.menu || [];
 
   const oggi = new Date();
   const ymd = oggi.getFullYear()+"-"+String(oggi.getMonth()+1).padStart(2,"0")+"-"+String(oggi.getDate()).padStart(2,"0");
   const gg = oggi.getDay();
+  const visibile = (x, fine) => x.attiva !== false && (!x.dal || ymd >= x.dal) && (!x[fine] || ymd <= x[fine]);
 
   /* ---------- PROMO ---------- */
-  const promoVisibili = (typeof PROMO !== "undefined" ? PROMO : []).filter(p =>
-    p.attiva !== false && (!p.dal || ymd >= p.dal) && (!p.al || ymd <= p.al));
-  promoVisibili.sort((a,b) => (b.giorni?.includes(gg)?1:0) - (a.giorni?.includes(gg)?1:0));
+  const promoVisibili = (D.promo||[]).filter(p => visibile(p, "al"));
+  const ok = p => (p.giorni||[]).length && p.giorni.includes(gg);
+  promoVisibili.sort((a,b) => (ok(b)?1:0) - (ok(a)?1:0));
   if (!promoVisibili.length) { $("#promo").remove(); }
   else {
     $("#promoList").innerHTML = promoVisibili.map(p => `
       <div class="promo-box">
         <div class="promo-h">
           <h3>${esc(p.titolo||"")}</h3>
-          ${p.giorni && p.giorni.includes(gg) ? '<span class="oggi">Oggi</span>' : (p.etichetta ? `<span>${esc(p.etichetta)}</span>` : '')}
+          ${ok(p) ? '<span class="oggi">Oggi</span>' : (p.etichetta ? `<span>${esc(p.etichetta)}</span>` : '')}
         </div>
         ${righe(p.voci)}
         ${p.nota ? `<p class="nota">${esc(p.nota)}</p>` : ''}
@@ -194,8 +204,7 @@
   }
 
   /* ---------- EVENTI / PROMO DEL MESE ---------- */
-  const eventi = (typeof EVENTI !== "undefined" ? EVENTI : []).filter(e =>
-    e.attiva !== false && (!e.dal || ymd >= e.dal) && (!e.fino_al || ymd <= e.fino_al));
+  const eventi = (D.eventi||[]).filter(e => visibile(e, "fino_al"));
   $("#eventiList").innerHTML = eventi.length ? eventi.map(e => `
     <article class="ev">
       ${e.immagine ? `<img src="${esc(e.immagine)}" alt="${esc(e.titolo||"")}" loading="lazy">` : ''}
@@ -207,30 +216,28 @@
         ${righe(e.voci)}
       </div>
     </article>`).join("")
-    : `<p class="ev-vuoto">Nuovi eventi in arrivo! Seguici su Instagram<br><a href="https://instagram.com/${esc(LOCALE.instagram)}" target="_blank" rel="noopener">@${esc(LOCALE.instagram)}</a></p>`;
+    : `<p class="ev-vuoto">Nuovi eventi in arrivo! Seguici su Instagram<br><a href="https://instagram.com/${esc(LOCALE.instagram||"")}" target="_blank" rel="noopener">@${esc(LOCALE.instagram||"")}</a></p>`;
 
   /* ---------- MENU ---------- */
   $("#menu").innerHTML = MENU.map(c => `
-    <section class="cat" id="${c.id}">
+    <section class="cat" id="${esc(c.id)}">
       <div class="cat-h">${c.sopra?`<small>${esc(c.sopra)}</small>`:''}<h2>${esc(c.titolo)}</h2></div>
-      ${c.gruppi.map(g => `
-        <div class="grp">
+      ${(c.gruppi||[]).map(g => {
+        const col = (g.colonne||[]).filter(Boolean);
+        return `<div class="grp">
           ${g.titolo ? `<div class="grp-h">${esc(g.titolo)}</div>` : ''}
-          ${g.colonne ? `<div class="cols">${g.colonne.map(x=>`<span>${esc(x)}</span>`).join("")}</div>` : ''}
-          ${g.voci.map(v => {
-            if (g.colonne) {
-              const n = g.colonne.length, prezzi = v.slice(1, 1+n), nota = v[1+n];
-              return `<div class="row"><div class="n">${esc(v[0])}${nota?`<em>${esc(nota)}</em>`:''}</div>${prezzi.map(x=>prezzoHtml(x,"pc")).join("")}</div>`;
-            }
-            return `<div class="row"><div class="n">${esc(v[0])}${v[2]?`<em>${esc(v[2])}</em>`:''}</div>${prezzoHtml(v[1])}</div>`;
-          }).join("")}
-        </div>`).join("")}
+          ${col.length ? `<div class="cols">${col.map(x=>`<span>${esc(x)}</span>`).join("")}</div>` : ''}
+          ${(g.voci||[]).map(v => col.length
+              ? riga({...v, prezzi: col.map((_,i)=>(v.prezzi||[])[i]||"")}, "pc")
+              : riga({...v, prezzi: [(v.prezzi||[""])[0]]})).join("")}
+        </div>`;
+      }).join("")}
     </section>`).join("");
 
   /* ---------- NAV ---------- */
   const voci = [...(promoVisibili.length?[{id:"promo",titolo:"Promo"}]:[]), {id:"eventi",titolo:"Eventi"}, ...MENU.map(c=>({id:c.id,titolo:c.titolo.split(" & ")[0]}))];
   const ul = $("#nav"), navBar = document.querySelector("nav");
-  ul.innerHTML = voci.map(v=>`<li><a href="#${v.id}">${esc(v.titolo)}</a></li>`).join("");
+  ul.innerHTML = voci.map(v=>`<li><a href="#${esc(v.id)}">${esc(v.titolo)}</a></li>`).join("");
   const links = [...ul.querySelectorAll("a")];
   const sezioni = voci.map(v => document.getElementById(v.id)).filter(Boolean);
   let attiva = null, bloccaFino = 0;
@@ -249,7 +256,6 @@
     });
   }
 
-  // click su categoria: scroll calcolato a mano, l'evidenziazione automatica resta ferma finché arriva
   links.forEach(a => a.addEventListener("click", e => {
     e.preventDefault();
     const id = a.getAttribute("href").slice(1), el = document.getElementById(id);
@@ -260,7 +266,6 @@
     window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
   }));
 
-  // durante lo scroll a mano: sezione attiva = l'ultima che ha superato la barra
   let tick = false;
   function aggiorna(){
     tick = false;
@@ -275,9 +280,9 @@
   aggiorna();
 
   /* ---------- FOOTER ---------- */
-  $("#addr").textContent = LOCALE.indirizzo;
-  $("#ig").href = "https://instagram.com/" + LOCALE.instagram;
-  $("#ig span").textContent = LOCALE.instagram;
+  $("#addr").textContent = LOCALE.indirizzo || "";
+  $("#ig").href = "https://instagram.com/" + (LOCALE.instagram || "");
+  $("#ig span").textContent = LOCALE.instagram || "";
 })();
 </script>
 </body>

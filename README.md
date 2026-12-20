@@ -1,15 +1,23 @@
 # Teodora Caffè — Menù digitale
 
-## Pubblicare su GitHub Pages
-1. Crea un repository pubblico (es. `teodora-menu`).
-2. Carica TUTTI i file di questa cartella (index.html, dati.js, cartella img/) con "Add file → Upload files".
-3. Settings → Pages → Source: "Deploy from a branch" → Branch `main`, cartella `/ (root)` → Save.
-4. Dopo 1-2 minuti il sito è su `https://<tuo-utente>.github.io/teodora-menu/`.
-5. Genera il QR code con quell'indirizzo.
+- Menù pubblico: https://teodoracafferavenna.github.io
+- Gestione (per i proprietari): https://teodoracafferavenna.github.io/admin.html
 
-## Modificare prezzi e promo
-Si modifica solo `dati.js` (su GitHub: apri il file → matita → Commit).
-- Promo: aggiungi un blocco nella lista `PROMO`. Con `dal`/`al` la promo appare e sparisce da sola; con `giorni` mostra il badge "OGGI" nel giorno giusto; `attiva: false` la nasconde.
-- Listino: modifica i prezzi nella lista `MENU`. L'ordine nel file è l'ordine in pagina.
+## File
+- `index.html` — il menù che vedono i clienti
+- `admin.html` — pagina di gestione: listino, promo, eventi, locandine
+- `dati.json` — tutti i contenuti (lo modifica la pagina di gestione, non serve toccarlo a mano)
+- `img/` — logo, sfondo; `img/eventi/` — locandine caricate dalla gestione
 
-Il QR non va mai rigenerato: l'indirizzo resta lo stesso.
+## Chiave di accesso per la gestione
+La pagina admin salva su GitHub tramite una chiave (fine-grained token) limitata a questo solo repository.
+
+Creazione (dall'account teodoracafferavenna):
+1. Foto profilo → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token
+2. Nome: `Menu Teodora` · Scadenza: 1 anno (segnarsi la data)
+3. Repository access: Only select repositories → `teodoracafferavenna.github.io`
+4. Permissions → Repository permissions → Contents: **Read and write**
+5. Generate token → copiare la chiave (inizia con `github_pat_`)
+
+Su ogni telefono: aprire `/admin.html`, incollare la chiave, Entra. Resta salvata sul telefono.
+Per bloccare l'accesso: eliminare il token da GitHub (stessa pagina) e crearne uno nuovo.

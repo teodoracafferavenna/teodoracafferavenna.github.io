@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Teodora · Gestione menù</title>
+<meta name="theme-color" content="#0c1b3a">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Saira+Condensed:wght@500;600&family=Saira+Semi+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0c1b3a;--gold:#d8ac52;--gold-d:#b98a2c;--cream:#f5f1e8;--line:#d9d0bb;--slate:#7d879b;--red:#b3261e;--green:#2e7d32}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Saira Semi Condensed",system-ui,sans-serif;background:#e9e3d4;color:var(--navy);font-size:16px;padding-bottom:110px;-webkit-tap-highlight-color:transparent}
+  header{background:var(--navy);color:var(--cream);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-bottom:3px solid var(--gold)}
+  header img{width:40px;height:40px}
+  header h1{font-family:"Prata",serif;font-weight:400;font-size:20px;flex:1;line-height:1.1}
+  header h1 small{display:block;font-family:"Saira Condensed";font-size:12px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+  header a{color:var(--gold);font-family:"Saira Condensed";font-size:14px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1px solid var(--gold);padding:6px 10px}
+  .tabs{display:flex;background:var(--navy);position:sticky;top:67px;z-index:19}
+  .tabs button{flex:1;background:none;border:0;color:var(--cream);font-family:"Saira Condensed";font-weight:600;font-size:16px;letter-spacing:.1em;text-transform:uppercase;padding:12px 4px;border-bottom:3px solid transparent;cursor:pointer}
+  .tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
+  main{max-width:720px;margin:0 auto;padding:14px 12px}
+  .hint{background:#fff8e6;border-left:4px solid var(--gold);padding:10px 12px;font-size:14px;line-height:1.4;margin-bottom:14px}
+  .card{background:var(--cream);border:1px solid var(--line);margin-bottom:14px}
+  .card-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);cursor:pointer}
+  .card-h .t{flex:1;font-family:"Prata",serif;font-size:19px}
+  .card-h .t small{display:block;font-family:inherit;font-size:13px;color:var(--slate)}
+  .card-h .arrow{transition:transform .2s;font-size:14px;color:var(--slate)}
+  .card.open > .card-h .arrow{transform:rotate(90deg)}
+  .card-b{display:none;padding:12px}
+  .card.open > .card-b{display:block}
+  .off{opacity:.55}
+  .badge{font-family:"Saira Condensed";font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border:1px solid currentColor}
+  .badge.on{color:var(--green)} .badge.no{color:var(--slate)}
+  label{display:block;font-family:"Saira Condensed";font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-d);margin:10px 0 3px}
+  input[type=text],input[type=date],input[type=password],textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:0}
+  textarea{min-height:64px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grp{border:1px dashed var(--line);background:#fbf8f1;padding:10px;margin-top:12px}
+  .grp-head{display:flex;gap:8px;align-items:flex-end}
+  .grp-head > div{flex:1}
+  .item{background:#fff;border:1px solid var(--line);padding:8px;margin-top:8px}
+  .item-row{display:flex;gap:6px;align-items:center}
+  .item-row input.nome{flex:1;font-weight:600}
+  .item-row input.prezzo{width:76px;text-align:right}
+  .item .nota{margin-top:6px;font-size:14px}
+  .item .prz-lbl{font-size:11px;color:var(--slate);text-align:right;width:76px;display:inline-block;letter-spacing:.05em}
+  .tools{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+  button.ic{width:34px;height:34px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;color:var(--navy)}
+  button.ic.del{color:var(--red)}
+  button.add{display:block;width:100%;margin-top:10px;padding:10px;border:1px dashed var(--gold-d);background:none;color:var(--gold-d);font-family:"Saira Condensed";font-weight:600;font-size:15px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+  button.big{padding:12px 16px;font-family:"Saira Condensed";font-weight:600;font-size:16px;letter-spacing:.1em;text-transform:uppercase;border:0;cursor:pointer}
+  .switch{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;margin:4px 0 6px}
+  .switch input{width:22px;height:22px;accent-color:var(--green)}
+  .days{display:flex;flex-wrap:wrap;gap:6px}
+  .days label{margin:0;display:flex;align-items:center;gap:4px;color:var(--navy);background:#fff;border:1px solid var(--line);padding:6px 8px;letter-spacing:.05em}
+  .img-prev{max-width:160px;display:block;margin:6px 0;border:2px solid var(--gold)}
+  .danger{color:var(--red);background:none;border:1px solid var(--red);padding:8px 12px;font-family:"Saira Condensed";font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;margin-top:14px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--navy);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:30;border-top:3px solid var(--gold)}
+  .bar .st{flex:1;color:var(--cream);font-size:14px;line-height:1.3}
+  .bar .st.dirty{color:var(--gold)}
+  .bar button{background:var(--gold);color:var(--navy)}
+  .bar button:disabled{opacity:.4}
+  /* login */
+  #login{max-width:460px;margin:40px auto;background:var(--cream);border:3px solid var(--navy);padding:24px 20px;text-align:center}
+  #login img{width:110px}
+  #login h2{font-family:"Prata",serif;font-weight:400;font-size:26px;margin:8px 0 4px}
+  #login p{font-size:14px;color:#4a5570;margin-bottom:12px}
+  #login button{background:var(--navy);color:var(--cream);width:100%;margin-top:12px}
+  .err{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--navy);color:var(--cream);padding:10px 16px;border:2px solid var(--gold);font-size:15px;z-index:40;display:none;max-width:90vw;text-align:center}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ========== ACCESSO ========== -->
+<div id="login" class="hidden">
+  <img src="img/logo.png" alt="">
+  <h2>Gestione menù</h2>
+  <p>Inserisci la chiave di accesso. Va fatto una sola volta su questo telefono.</p>
+  <input type="password" id="tokenIn" placeholder="Chiave di accesso" autocomplete="off">
+  <button class="big" id="loginBtn">Entra</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<!-- ========== EDITOR ========== -->
+<div id="app" class="hidden">
+  <header>
+    <img src="img/logo.png" alt="">
+    <h1><small>Teodora Caffè</small>Gestione menù</h1>
+    <a href="./" target="_blank">Vedi sito</a>
+  </header>
+  <div class="tabs">
+    <button data-tab="listino" class="on">Listino</button>
+    <button data-tab="promo">Promo</button>
+    <button data-tab="eventi">Eventi</button>
+  </div>
+  <main>
+    <section id="tab-listino"></section>
+    <section id="tab-promo" class="hidden"></section>
+    <section id="tab-eventi" class="hidden"></section>
+    <button class="danger" id="logout">Esci da questo telefono</button>
+  </main>
+  <div class="bar">
+    <div class="st" id="status">Nessuna modifica</div>
+    <button class="big" id="saveBtn" disabled>Salva e pubblica</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== CONFIGURAZIONE REPOSITORY ===== */
+const OWNER  = "teodoracafferavenna";
+const REPO   = "teodoracafferavenna.github.io";
+const BRANCH = "main";
+const FILE   = "dati.json";
+/* ===================================== */
+
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TOKEN = null, D = null, SHA = null, dirty = false;
+const GIORNI = [["1","Lun"],["2","Mar"],["3","Mer"],["4","Gio"],["5","Ven"],["6","Sab"],["0","Dom"]];
+
+/* ---------- archiviazione chiave ---------- */
+const store = {
+  get(){ try { return localStorage.getItem("teodora_token"); } catch(e){ return null; } },
+  set(v){ try { localStorage.setItem("teodora_token", v); } catch(e){} },
+  del(){ try { localStorage.removeItem("teodora_token"); } catch(e){} },
+};
+
+/* ---------- utilità UTF-8 <-> base64 ---------- */
+const b64enc = str => { const b = new TextEncoder().encode(str); let s=""; for (let i=0;i<b.length;i+=0x8000) s += String.fromCharCode(...b.subarray(i,i+0x8000)); return btoa(s); };
+const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,"")), c => c.charCodeAt(0)));
+
+async function gh(path, opts={}){
+  const r = await fetch(API + path, {...opts, headers:{
+    "Authorization":"Bearer "+TOKEN, "Accept":"application/vnd.github+json", ...(opts.headers||{})}});
+  if (!r.ok) { const e = new Error("HTTP "+r.status); e.status = r.status; try { e.body = await r.json(); } catch(_){}; throw e; }
+  return r.json();
+}
+
+function toast(msg, ms=2600){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
+function setDirty(v=true){
+  dirty = v;
+  $("#saveBtn").disabled = !v;
+  const st = $("#status");
+  st.textContent = v ? "Modifiche non salvate" : "Tutto salvato";
+  st.classList.toggle("dirty", v);
+}
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- accesso ---------- */
+async function carica(){
+  const r = await gh(FILE + "?ref=" + BRANCH + "&t=" + Date.now());
+  SHA = r.sha; D = JSON.parse(b64dec(r.content));
+  D.menu ||= []; D.promo ||= []; D.eventi ||= [];
+}
+async function login(tok){
+  TOKEN = tok.trim();
+  $("#loginErr").textContent = "";
+  try {
+    await carica();
+    store.set(TOKEN);
+    $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+    renderAll(); setDirty(false);
+  } catch(e) {
+    store.del(); TOKEN = null;
+    $("#login").classList.remove("hidden"); $("#app").classList.add("hidden");
+    $("#loginErr").textContent = (e.status===401||e.status===403) ? "Chiave non valida o scaduta." :
+      e.status===404 ? "Chiave senza accesso a questo sito." : "Errore di connessione, riprova.";
+  }
+}
+$("#loginBtn").onclick = () => login($("#tokenIn").value);
+$("#tokenIn").addEventListener("keydown", e => { if (e.key==="Enter") login(e.target.value); });
+$("#logout").onclick = () => { if (confirm("Vuoi togliere la chiave da questo telefono?")) { store.del(); location.reload(); } };
+
+/* ---------- tab ---------- */
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x===b));
+  ["listino","promo","eventi"].forEach(t => $("#tab-"+t).classList.toggle("hidden", t!==b.dataset.tab));
+  window.scrollTo({top:0});
+});
+
+/* ---------- helpers di lista ---------- */
+const sposta = (arr,i,d) => { const j=i+d; if (j<0||j>=arr.length) return false; [arr[i],arr[j]]=[arr[j],arr[i]]; return true; };
+const aperti = new Set();  // ricorda quali schede sono aperte tra un render e l'altro
+function cardToggle(el, key){
+  el.querySelector(".card-h").onclick = ev => {
+    if (ev.target.closest("button")) return;
+    el.classList.toggle("open");
+    el.classList.contains("open") ? aperti.add(key) : aperti.delete(key);
+  };
+  if (aperti.has(key)) el.classList.add("open");
+}
+function vociEditor(lista, colonne, onChange){
+  // lista = array di {nome, prezzi[], nota}; colonne = array di etichette ([] = prezzo unico)
+  const wrap = document.createElement("div");
+  const n = Math.max(1, colonne.length);
+  function draw(){
+    wrap.innerHTML = lista.map((v,i) => `
+      <div class="item" data-i="${i}">
+        ${colonne.length ? `<div class="item-row"><span style="flex:1"></span>${colonne.map(c=>`<span class="prz-lbl">${esc(c)}</span>`).join("")}</div>` : ''}
+        <div class="item-row">
+          <input type="text" class="nome" data-f="nome" placeholder="Nome" value="${esc(v.nome)}">
+          ${Array.from({length:n},(_,k)=>`<input type="text" class="prezzo" inputmode="decimal" data-p="${k}" placeholder="€" value="${esc((v.prezzi||[])[k]||"")}">`).join("")}
+        </div>
+        <input type="text" class="nota" data-f="nota" placeholder="Descrizione / varianti (facoltativo)" value="${esc(v.nota)}">
+        <div class="tools">
+          <button class="ic" data-a="su" title="Sposta su">↑</button>
+          <button class="ic" data-a="giu" title="Sposta giù">↓</button>
+          <button class="ic del" data-a="del" title="Elimina">✕</button>
+        </div>
+      </div>`).join("") + `<button class="add" data-a="add">+ Aggiungi voce</button>`;
+    wrap.querySelectorAll(".item").forEach(el => {
+      const v = lista[+el.dataset.i]; v.prezzi ||= [];
+      el.querySelectorAll("[data-f]").forEach(inp => inp.oninput = () => { v[inp.dataset.f] = inp.value; setDirty(); onChange && onChange(); });
+      el.querySelectorAll("[data-p]").forEach(inp => inp.oninput = () => { v.prezzi[+inp.dataset.p] = inp.value.trim(); setDirty(); });
+    });
+  }
+  wrap.addEventListener("click", e => {
+    const b = e.target.closest("button[data-a]"); if (!b) return;
+    const el = b.closest(".item"), i = el ? +el.dataset.i : -1;
+    if (b.dataset.a==="add") { lista.push({nome:"",prezzi:Array(n).fill(""),nota:""}); setDirty(); draw(); wrap.querySelector(`.item[data-i="${lista.length-1}"] .nome`).focus(); onChange&&onChange(); }
+    if (b.dataset.a==="su" && sposta(lista,i,-1)) { setDirty(); draw(); }
+    if (b.dataset.a==="giu" && sposta(lista,i,1)) { setDirty(); draw(); }
+    if (b.dataset.a==="del" && confirm(`Eliminare "${lista[i].nome||"questa voce"}"?`)) { lista.splice(i,1); setDirty(); draw(); onChange&&onChange(); }
+  });
+  draw();
+  return wrap;
+}
+
+/* ========== LISTINO ========== */
+function renderListino(){
+  const tab = $("#tab-listino");
+  tab.innerHTML = `<div class="hint">Tocca una categoria per aprirla. Prezzi: scrivi solo il numero (es. <b>5</b> o <b>3,50</b>), oppure <b>da 7</b>. Quando hai finito premi <b>Salva e pubblica</b> in basso.</div>`;
+  D.menu.forEach((c, ci) => {
+    const key = "cat-"+ci;
+    const card = document.createElement("div");
+    card.className = "card";
+    const nVoci = (c.gruppi||[]).reduce((a,g)=>a+(g.voci||[]).length,0);
+    card.innerHTML = `
+      <div class="card-h"><span class="arrow">▶</span><div class="t">${esc(c.titolo||"Nuova categoria")}<small>${nVoci} voci</small></div>
+        <button class="ic" data-a="su">↑</button><button class="ic" data-a="giu">↓</button></div>
+      <div class="card-b">
+        <div class="grid2">
+          <div><label>Nome categoria</label><input type="text" data-k="titolo" value="${esc(c.titolo)}"></div>
+          <div><label>Scritta sopra (piccola)</label><input type="text" data-k="sopra" value="${esc(c.sopra)}"></div>
+        </div>
+        <div class="gruppi"></div>
+        <button class="add" data-a="addg">+ Aggiungi gruppo</button>
+        <button class="danger" data-a="delc">Elimina categoria</button>
+      </div>`;
+    card.querySelectorAll(":scope > .card-b > .grid2 [data-k]").forEach(inp => inp.oninput = () => {
+      c[inp.dataset.k] = inp.value; setDirty();
+      if (inp.dataset.k==="titolo") card.querySelector(".card-h .t").firstChild.textContent = inp.value || "Nuova categoria";
+    });
+    const gbox = card.querySelector(".gruppi");
+    const drawGruppi = () => {
+      gbox.innerHTML = "";
+      (c.gruppi||[]).forEach((g, gi) => {
+        g.colonne ||= []; g.voci ||= [];
+        const el = document.createElement("div");
+        el.className = "grp";
+        el.innerHTML = `
+          <div class="grp-head">
+            <div><label>Titolo gruppo (facoltativo)</label><input type="text" data-g="titolo" value="${esc(g.titolo)}" placeholder="es. Classici"></div>
+            <button class="ic" data-a="gsu">↑</button><button class="ic" data-a="ggiu">↓</button><button class="ic del" data-a="gdel">✕</button>
+          </div>
+          <label>Colonne prezzo (facoltativo)</label>
+          <input type="text" data-g="colonne" value="${esc(g.colonne.join(", "))}" placeholder="vuoto = un prezzo · es. Calice, Bottiglia">`;
+        el.querySelector('[data-g="titolo"]').oninput = e => { g.titolo = e.target.value; setDirty(); };
+        const colIn = el.querySelector('[data-g="colonne"]');
+        colIn.onchange = () => {
+          g.colonne = colIn.value.split(",").map(s=>s.trim()).filter(Boolean);
+          setDirty(); drawGruppi();
+        };
+        el.appendChild(vociEditor(g.voci, g.colonne, () => card.querySelector(".card-h small").textContent = (c.gruppi||[]).reduce((a,g)=>a+(g.voci||[]).length,0)+" voci"));
+        el.querySelector('[data-a="gsu"]').onclick = () => { if (sposta(c.gruppi,gi,-1)) { setDirty(); drawGruppi(); } };
+        el.querySelector('[data-a="ggiu"]').onclick = () => { if (sposta(c.gruppi,gi,1)) { setDirty(); drawGruppi(); } };
+        el.querySelector('[data-a="gdel"]').onclick = () => { if (confirm("Eliminare questo gruppo e tutte le sue voci?")) { c.gruppi.splice(gi,1); setDirty(); drawGruppi(); } };
+        gbox.appendChild(el);
+      });
+    };
+    drawGruppi();
+    card.querySelector('[data-a="addg"]').onclick = () => { (c.gruppi ||= []).push({titolo:"",colonne:[],voci:[{nome:"",prezzi:[""],nota:""}]}); setDirty(); drawGruppi(); };
+    card.querySelector('[data-a="delc"]').onclick = () => { if (confirm(`Eliminare tutta la categoria "${c.titolo}"?`)) { D.menu.splice(ci,1); setDirty(); renderListino(); } };
+    card.querySelector('.card-h [data-a="su"]').onclick = () => { if (sposta(D.menu,ci,-1)) { setDirty(); renderListino(); } };
+    card.querySelector('.card-h [data-a="giu"]').onclick = () => { if (sposta(D.menu,ci,1)) { setDirty(); renderListino(); } };
+    cardToggle(card, key);
+    tab.appendChild(card);
+  });
+  const add = document.createElement("button");
+  add.className = "add"; add.textContent = "+ Nuova categoria";
+  add.onclick = () => {
+    const id = "cat" + Date.now().toString(36);
+    D.menu.push({id, titolo:"Nuova categoria", sopra:"", gruppi:[{titolo:"",colonne:[],voci:[{nome:"",prezzi:[""],nota:""}]}]});
+    aperti.add("cat-"+(D.menu.length-1)); setDirty(); renderListino();
+  };
+  tab.appendChild(add);
+}
+
+/* ========== PROMO & EVENTI (schede comuni) ========== */
+function badgeStato(x, fine){
+  const oggi = new Date(), ymd = oggi.getFullYear()+"-"+String(oggi.getMonth()+1).padStart(2,"0")+"-"+String(oggi.getDate()).padStart(2,"0");
+  if (x.attiva === false) return '<span class="badge no">Spenta</span>';
+  if (x.dal && ymd < x.dal) return '<span class="badge no">Programmata</span>';
+  if (x[fine] && ymd > x[fine]) return '<span class="badge no">Scaduta</span>';
+  return '<span class="badge on">Visibile</span>';
+}
+
+function renderPromo(){
+  const tab = $("#tab-promo");
+  tab.innerHTML = `<div class="hint">Le promo fisse compaiono in alto nel menù, nel riquadro blu. Per le promo del mese usa la scheda <b>Eventi</b>.</div>`;
+  D.promo.forEach((p, i) => {
+    p.voci ||= []; p.giorni ||= [];
+    const card = document.createElement("div");
+    card.className = "card" + (p.attiva===false ? " off" : "");
+    card.innerHTML = `
+      <div class="card-h"><span class="arrow">▶</span><div class="t">${esc(p.titolo||"Nuova promo")}</div>${badgeStato(p,"al")}</div>
+      <div class="card-b">
+        <label class="switch"><input type="checkbox" data-k="attiva" ${p.attiva!==false?"checked":""}> Mostra sul menù</label>
+        <div class="grid2">
+          <div><label>Titolo</label><input type="text" data-k="titolo" value="${esc(p.titolo)}"></div>
+          <div><label>Etichetta</label><input type="text" data-k="etichetta" value="${esc(p.etichetta)}" placeholder="es. Sempre valida"></div>
+        </div>
+        <label>Righe della promo</label><div class="voci"></div>
+        <label>Nota (facoltativa)</label><input type="text" data-k="nota" value="${esc(p.nota)}">
+        <div class="grid2">
+          <div><label>Visibile dal</label><input type="date" data-k="dal" value="${esc(p.dal)}"></div>
+          <div><label>Visibile fino al</label><input type="date" data-k="al" value="${esc(p.al)}"></div>
+        </div>
+        <label>Solo in questi giorni (nessuno = tutti)</label>
+        <div class="days">${GIORNI.map(([n,l])=>`<label><input type="checkbox" data-day="${n}" ${p.giorni.map(String).includes(n)?"checked":""}> ${l}</label>`).join("")}</div>
+        <button class="danger" data-a="del">Elimina promo</button>
+      </div>`;
+    wireCampi(card, p, "al", renderPromo);
+    card.querySelectorAll("[data-day]").forEach(cb => cb.onchange = () => {
+      p.giorni = [...card.querySelectorAll("[data-day]:checked")].map(x => +x.dataset.day); setDirty();
+    });
+    card.querySelector(".voci").appendChild(vociEditor(p.voci, []));
+    card.querySelector('[data-a="del"]').onclick = () => { if (confirm(`Eliminare la promo "${p.titolo}"?`)) { D.promo.splice(i,1); setDirty(); renderPromo(); } };
+    cardToggle(card, "promo-"+i);
+    tab.appendChild(card);
+  });
+  const add = document.createElement("button");
+  add.className = "add"; add.textContent = "+ Nuova promo";
+  add.onclick = () => { D.promo.push({attiva:true,titolo:"Nuova promo",etichetta:"",voci:[{nome:"",prezzi:[""],nota:""}],nota:"",dal:"",al:"",giorni:[]}); aperti.add("promo-"+(D.promo.length-1)); setDirty(); renderPromo(); };
+  tab.appendChild(add);
+}
+
+function renderEventi(){
+  const tab = $("#tab-eventi");
+  tab.innerHTML = `<div class="hint">Eventi e promo del mese: compaiono nella sezione blu "Questo mese". Con <b>Visibile fino al</b> l'evento sparisce da solo il giorno dopo.</div>`;
+  D.eventi.forEach((e, i) => {
+    e.voci ||= [];
+    const card = document.createElement("div");
+    card.className = "card" + (e.attiva===false ? " off" : "");
+    card.innerHTML = `
+      <div class="card-h"><span class="arrow">▶</span><div class="t">${esc(e.titolo||"Nuovo evento")}<small>${esc(e.quando)}</small></div>${badgeStato(e,"fino_al")}
+        <button class="ic" data-a="su">↑</button><button class="ic" data-a="giu">↓</button></div>
+      <div class="card-b">
+        <label class="switch"><input type="checkbox" data-k="attiva" ${e.attiva!==false?"checked":""}> Mostra sul menù</label>
+        <div class="grid2">
+          <div><label>Etichetta</label><input type="text" data-k="tipo" value="${esc(e.tipo)}" placeholder="Evento, Promo del mese…"></div>
+          <div><label>Titolo</label><input type="text" data-k="titolo" value="${esc(e.titolo)}"></div>
+        </div>
+        <label>Quando</label><input type="text" data-k="quando" value="${esc(e.quando)}" placeholder="es. Sabato 13 dicembre · ore 21">
+        <label>Descrizione</label><textarea data-k="testo">${esc(e.testo)}</textarea>
+        <label>Locandina (facoltativa)</label>
+        <div class="imgbox">${e.immagine?`<img class="img-prev" src="${esc(e.immagine)}?t=${Date.now()}" alt="">`:''}</div>
+        <label class="add" style="text-align:center;cursor:pointer;margin-top:6px">📷 ${e.immagine?"Cambia locandina":"Scegli locandina"}<input type="file" accept="image/*" data-a="img" hidden></label>
+        ${e.immagine?'<button class="danger" data-a="noimg" style="margin-top:6px">Togli locandina</button>':''}
+        <label>Righe di prezzo (facoltative)</label><div class="voci"></div>
+        <div class="grid2">
+          <div><label>Visibile dal</label><input type="date" data-k="dal" value="${esc(e.dal)}"></div>
+          <div><label>Visibile fino al</label><input type="date" data-k="fino_al" value="${esc(e.fino_al)}"></div>
+        </div>
+        <button class="danger" data-a="del">Elimina evento</button>
+      </div>`;
+    wireCampi(card, e, "fino_al", renderEventi);
+    card.querySelector(".voci").appendChild(vociEditor(e.voci, []));
+    card.querySelector('[data-a="img"]').onchange = ev => caricaImmagine(ev.target.files[0], e);
+    const noimg = card.querySelector('[data-a="noimg"]');
+    if (noimg) noimg.onclick = () => { e.immagine = ""; setDirty(); renderEventi(); };
+    card.querySelector('[data-a="del"]').onclick = () => { if (confirm(`Eliminare l'evento "${e.titolo}"?`)) { D.eventi.splice(i,1); setDirty(); renderEventi(); } };
+    card.querySelector('.card-h [data-a="su"]').onclick = () => { if (sposta(D.eventi,i,-1)) { setDirty(); renderEventi(); } };
+    card.querySelector('.card-h [data-a="giu"]').onclick = () => { if (sposta(D.eventi,i,1)) { setDirty(); renderEventi(); } };
+    cardToggle(card, "ev-"+i);
+    tab.appendChild(card);
+  });
+  const add = document.createElement("button");
+  add.className = "add"; add.textContent = "+ Nuovo evento";
+  add.onclick = () => { D.eventi.unshift({attiva:true,tipo:"Evento",titolo:"Nuovo evento",quando:"",testo:"",immagine:"",voci:[],dal:"",fino_al:""}); aperti.clear(); aperti.add("ev-0"); setDirty(); renderEventi(); };
+  tab.insertBefore(add, tab.children[1]);
+}
+
+// campi testo/checkbox/data di promo ed eventi
+function wireCampi(card, obj, fine, rerender){
+  card.querySelectorAll(":scope > .card-b [data-k]").forEach(inp => {
+    const ev = (inp.type==="checkbox"||inp.type==="date") ? "change" : "input";
+    inp.addEventListener(ev, () => {
+      obj[inp.dataset.k] = inp.type==="checkbox" ? inp.checked : inp.value;
+      setDirty();
+      if (inp.dataset.k==="titolo") card.querySelector(".card-h .t").firstChild.textContent = inp.value || "Senza titolo";
+      if (inp.type==="checkbox"||inp.type==="date") {
+        card.classList.toggle("off", obj.attiva===false);
+        const b = card.querySelector(".card-h .badge"); b.outerHTML = badgeStato(obj, fine);
+      }
+    });
+  });
+}
+
+/* ---------- locandine: ridimensiona e carica subito in img/eventi ---------- */
+async function caricaImmagine(file, evento){
+  if (!file) return;
+  toast("Caricamento locandina…", 20000);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+    const max = 1200, k = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement("canvas"); cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    const data = cv.toDataURL("image/jpeg", 0.85).split(",")[1];
+    const slug = (evento.titolo||"evento").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30) || "evento";
+    const path = `img/eventi/${new Date().toISOString().slice(0,10)}-${slug}-${Date.now().toString(36).slice(-4)}.jpg`;
+    await gh(path, {method:"PUT", body: JSON.stringify({message:"Locandina: "+(evento.titolo||""), content:data, branch:BRANCH})});
+    evento.immagine = path; setDirty(); renderEventi();
+    toast("Locandina caricata. Ricordati di premere Salva e pubblica.");
+  } catch(e) {
+    toast("Errore nel caricamento della locandina. Riprova.");
+  }
+}
+
+/* ---------- salvataggio ---------- */
+function pulisci(d){
+  const vv = l => (l||[]).filter(v => (v.nome||"").trim() || (v.prezzi||[]).some(Boolean))
+                         .map(v => ({nome:(v.nome||"").trim(), prezzi:(v.prezzi||[]).map(x=>String(x??"").trim()), nota:(v.nota||"").trim()}));
+  return {
+    locale: d.locale,
+    promo: d.promo.map(p => ({...p, voci: vv(p.voci)})),
+    eventi: d.eventi.map(e => ({...e, voci: vv(e.voci)})),
+    menu: d.menu.map(c => ({...c, gruppi: (c.gruppi||[]).map(g => ({...g, voci: vv(g.voci)}))})),
+  };
+}
+$("#saveBtn").onclick = async () => {
+  const btn = $("#saveBtn"); btn.disabled = true; $("#status").textContent = "Salvataggio…";
+  try {
+    const json = JSON.stringify(pulisci(D), null, 2) + "\n";
+    const r = await gh(FILE, {method:"PUT", body: JSON.stringify({message:"Aggiornamento menù", content:b64enc(json), sha:SHA, branch:BRANCH})});
+    SHA = r.content.sha;
+    setDirty(false);
+    $("#status").textContent = "Pubblicato! Il sito si aggiorna in circa 1 minuto.";
+    toast("Salvato e pubblicato ✓");
+  } catch(e) {
+    btn.disabled = false; $("#status").textContent = "Errore nel salvataggio";
+    if (e.status === 409 || e.status === 422) {
+      alert("Qualcun altro ha modificato il menù nel frattempo. Ricarico la versione aggiornata: le tue ultime modifiche non salvate andranno rifatte.");
+      dirty = false; location.reload();
+    } else if (e.status === 401 || e.status === 403) {
+      alert("La chiave di accesso non è più valida. Chiedi una nuova chiave."); store.del(); dirty=false; location.reload();
+    } else alert("Errore di connessione. Controlla internet e riprova.");
+  }
+};
+
+function renderAll(){ renderListino(); renderPromo(); renderEventi(); }
+
+/* ---------- avvio ---------- */
+(async () => {
+  const t = store.get();
+  if (t) await login(t); else $("#login").classList.remove("hidden");
+})();
+</script>
+</body>
+</html>
