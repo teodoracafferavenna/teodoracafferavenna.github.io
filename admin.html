@@ -275,7 +275,7 @@
   <div class="tb">
     <img src="img/logo.png" alt="">
     <div class="mode">Modalità modifica<b id="modeLbl">Menù pubblicato</b></div>
-    <button id="planOpen">Pianificazioni</button>
+    <button id="planOpen">Versioni</button>
   </div>
 
   <div class="page">
@@ -306,7 +306,7 @@
     <div class="st" id="status">Tutto salvato</div>
     <div class="btns">
       <button class="sec" id="prevBtn">Anteprima</button>
-      <button id="saveBtn" disabled>Salva e pubblica</button>
+      <button id="saveBtn" disabled>Salva…</button>
     </div>
   </div>
 </div>
@@ -364,15 +364,15 @@ function setDirty(v=true){
   dirty = v;
   $("#saveBtn").disabled = !v;
   const p = pianoCorrente(), st = $("#status");
-  st.textContent = p ? (v ? "Modifiche alla pianificazione non salvate" : "Pianificazione salvata")
+  st.textContent = p ? (v ? "Modifiche non salvate" : "Salvato · in coda per " + breve(p.quando))
                      : (v ? "Modifiche non salvate" : "Tutto salvato · questo è il menù online");
   st.classList.toggle("dirty", v);
 }
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 function aggiornaModo(){
   const p = pianoCorrente();
-  $("#modeLbl").textContent = p ? "Pianificazione · " + breve(p.quando) : "Menù pubblicato";
-  $("#saveBtn").textContent = p ? "Salva pianificazione" : "Salva e pubblica";
+  $("#modeLbl").textContent = p ? "Pianificazione · " + breve(p.quando) : "Versione pubblicata";
+  $("#saveBtn").textContent = "Salva…";
 }
 
 /* ---------- caricamento ---------- */
@@ -406,6 +406,7 @@ async function login(tok){
     await carica(); LIVE_SNAPSHOT = clone(D); store.set(TOKEN);
     $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
     render(); aggiornaModo(); setDirty(false);
+    await scegliVersione(true);
   } catch(e) {
     store.del(); TOKEN = null;
     $("#login").classList.remove("hidden"); $("#app").classList.add("hidden");
@@ -621,26 +622,87 @@ function erroreSalvataggio(e){
   else if (e.status === 401 || e.status === 403) { alert("La chiave di accesso non è più valida."); store.del(); dirty=false; location.reload(); }
   else alert("Errore di connessione. Controlla internet e riprova.");
 }
+/* =========================================================
+   SALVATAGGIO: pubblica subito oppure metti in pianificazione
+   ========================================================= */
+function finestra(html, onOk, okLabel="Conferma", conAnnulla=true){
+  return new Promise(res => {
+    const m = document.createElement("div"); m.className = "modal";
+    m.innerHTML = `<div class="box">${html}<div class="err"></div><div class="r2">${conAnnulla?'<button class="ko">Annulla</button>':''}<button class="ok">${esc(okLabel)}</button></div></div>`;
+    document.body.appendChild(m);
+    const chiudi = v => { m.remove(); res(v); };
+    if (conAnnulla) m.querySelector(".ko").onclick = () => chiudi(null);
+    m.querySelector(".ok").onclick = () => { const r = onOk(m); if (r && r.err) m.querySelector(".err").textContent = r.err; else chiudi(r); };
+  });
+}
+const radio = (nome, opz, primo=true) => opz.map((o,i)=>`<label class="opt"><input type="radio" name="${nome}" value="${esc(o.k)}" ${o.on||(primo&&!opz.some(x=>x.on)&&i===0)?"checked":""}><span>${esc(o.t)}<small>${esc(o.s||"")}</small></span></label>`).join("");
+const scelto = (m, nome) => m.querySelector(`input[name=${nome}]:checked`).value;
+const stessoMinuto = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) < 60000;
+
+function chiediGiornoOra(titolo, testo, def, nota, escludi){
+  def = def ? new Date(def) : (() => { const d = new Date(); d.setDate(d.getDate()+1); d.setHours(0,0,0,0); return d; })();
+  return finestra(`<h4>${esc(titolo)}</h4><p>${esc(testo)}</p>
+    <div class="g2"><div><label class="l">Giorno</label><input type="date" class="gD" value="${ymdOf(def)}"></div>
+    <div><label class="l">Ora</label><input type="time" class="gT" value="${hmOf(def)}"></div></div>
+    <label class="l">Promemoria (facoltativo)</label><input type="text" class="gN" value="${esc(nota||"")}" placeholder="es. Listino invernale, Happy hour…">`,
+  m => {
+    const d = m.querySelector(".gD").value, t = m.querySelector(".gT").value;
+    if (!d || !t) return {err:"Scegli giorno e ora."};
+    const when = new Date(d + "T" + t);
+    if (isNaN(when)) return {err:"Data non valida."};
+    if (when.getTime() <= Date.now() + 60000) return {err:"Scegli un momento futuro."};
+    if (escludi && PROG.some(x => x !== escludi && stessoMinuto(x.quando, when.toISOString()))) return {err:"C'è già una pianificazione a quell'ora."};
+    return {quando: when.toISOString(), nota: m.querySelector(".gN").value.trim()};
+  }, "Conferma");
+}
+
 $("#saveBtn").onclick = async () => {
-  const btn = $("#saveBtn"), p = pianoCorrente();
-  btn.disabled = true; $("#status").textContent = "Salvataggio…";
+  const p = pianoCorrente();
+  const come = await finestra(`<h4>Come vuoi salvare?</h4>` + radio("come", [
+      {k:"pubblica", t:"Pubblica subito", s:"I clienti vedono le modifiche entro circa 1 minuto"},
+      {k:"pianifica", t:"Metti in pianificazione", s:"Scegli giorno e ora: fino ad allora il menù online non cambia", on: !!p},
+    ]), m => scelto(m, "come"), "Avanti");
+  if (!come) return;
+  if (come === "pubblica") return pubblica();
+  const r = await chiediGiornoOra("Quando va online?", "Questa versione verrà pubblicata da sola al giorno e all'ora scelti.", p ? p.quando : null, p ? p.nota : "");
+  if (r) pianifica(r);
+};
+
+async function pubblica(){
+  const n = inAttesa().length;
+  if (n && !confirm(`Ci sono ${n} modifiche pianificate.\nQuesta modifica va online subito ma NON entra nelle pianificazioni: quando scatteranno, il menù diventerà la loro versione.\n\nPubblicare comunque?`)) return;
+  $("#saveBtn").disabled = true; $("#status").textContent = "Pubblicazione…";
   try {
-    if (p) {
-      p.dati = pulisci(D);
-      SHA_P = await putJson(FILE_P, PROG, SHA_P, "Modifica pianificazione " + p.quando.slice(0,16));
-      setDirty(false); toast("Pianificazione salvata ✓");
-      return;
-    }
-    const n = inAttesa().length;
-    if (n && !confirm(`Ci sono ${n} modifiche pianificate.\nQuesta modifica va online subito ma NON entra nelle pianificazioni: quando scatteranno, il menù diventerà la loro versione.\n\nPubblicare comunque?`)) { setDirty(true); return; }
     const ora = new Date().toISOString();
     SHA = await putJson(FILE, {...pulisci(D), aggiornato: ora}, SHA, "Aggiornamento menù");
     AGG = Date.parse(ora); LIVE_SNAPSHOT = clone(D);
     const restanti = PROG.filter(x => Date.parse(x.quando) > Date.now());
     if (restanti.length !== PROG.length) { SHA_P = await putJson(FILE_P, restanti, SHA_P, "Pulizia pianificazioni"); PROG = restanti; }
-    setDirty(false); $("#status").textContent = "Pubblicato! Il sito si aggiorna in circa 1 minuto."; toast("Salvato e pubblicato ✓");
+    MODO = {tipo:"live"}; aggiornaModo(); render();
+    setDirty(false); $("#status").textContent = "Pubblicato! Il sito si aggiorna in circa 1 minuto."; toast("Pubblicato ✓");
   } catch(e) { setDirty(true); erroreSalvataggio(e); }
-};
+}
+
+async function pianifica(r){
+  const esistente = PROG.find(x => stessoMinuto(x.quando, r.quando));
+  if (esistente && !confirm(`Attenzione: c'è già una pianificazione per ${breve(esistente.quando)}${esistente.nota?` ("${esistente.nota}")`:""}.\n\nVuoi sovrascriverla con questa versione?`)) return;
+  $("#saveBtn").disabled = true; $("#status").textContent = "Salvataggio pianificazione…";
+  try {
+    let lista, voce;
+    if (esistente) {
+      voce = esistente;
+      lista = PROG.map(x => x === esistente ? {...x, nota: r.nota || x.nota, dati: pulisci(D), modificata: new Date().toISOString()} : x);
+      voce = lista.find(x => x.id === esistente.id);
+    } else {
+      voce = {id: Date.now().toString(36), quando: r.quando, nota: r.nota, creata: new Date().toISOString(), dati: pulisci(D)};
+      lista = [...PROG, voce];
+    }
+    lista.sort((a,b)=>Date.parse(a.quando)-Date.parse(b.quando));
+    SHA_P = await putJson(FILE_P, lista, SHA_P, (esistente ? "Sovrascritta" : "Nuova") + " pianificazione " + r.quando.slice(0,16));
+    PROG = lista; MODO = {tipo:"piano", id: voce.id}; aggiornaModo();
+    setDirty(false); toast(esistente ? "Pianificazione sovrascritta ✓" : "Messa in coda per " + breve(r.quando) + " ✓");
+  } catch(e) { setDirty(true); erroreSalvataggio(e); }
+}
 
 /* ---------- anteprima ---------- */
 function anteprima(dati, quando, nota){
@@ -648,99 +710,56 @@ function anteprima(dati, quando, nota){
   catch(e) { return alert("Anteprima non disponibile su questo browser."); }
   window.open("./?anteprima=1", "_blank");
 }
-$("#prevBtn").onclick = () => { const p = pianoCorrente(); anteprima(D, p ? p.quando : null, p ? p.nota : (dirty ? "Modifiche non salvate" : "Menù attuale")); };
+$("#prevBtn").onclick = () => { const p = pianoCorrente(); anteprima(D, p ? p.quando : null, dirty ? "Modifiche non salvate" : (p ? p.nota : "Menù attuale")); };
 
 /* =========================================================
-   PIANIFICAZIONI
+   SCELTA DELLA VERSIONE DI PARTENZA
    ========================================================= */
-function finestra(html, onOk, okLabel="Conferma"){
-  return new Promise(res => {
-    const m = document.createElement("div"); m.className = "modal";
-    m.innerHTML = `<div class="box">${html}<div class="err"></div><div class="r2"><button class="ko">Annulla</button><button class="ok">${esc(okLabel)}</button></div></div>`;
-    document.body.appendChild(m);
-    const chiudi = v => { m.remove(); res(v); };
-    m.querySelector(".ko").onclick = () => chiudi(null);
-    m.querySelector(".ok").onclick = () => { const r = onOk(m); if (r && r.err) m.querySelector(".err").textContent = r.err; else chiudi(r); };
-  });
-}
-function chiediGiornoOra(titolo, testo, p){
-  const def = p ? new Date(p.quando) : (() => { const d = new Date(); d.setDate(d.getDate()+1); d.setHours(0,0,0,0); return d; })();
-  return finestra(`<h4>${esc(titolo)}</h4><p>${esc(testo)}</p>
-    <div class="g2"><div><label class="l">Giorno</label><input type="date" class="gD" value="${ymdOf(def)}"></div>
-    <div><label class="l">Ora</label><input type="time" class="gT" value="${hmOf(def)}"></div></div>
-    <label class="l">Promemoria (facoltativo)</label><input type="text" class="gN" value="${esc(p?p.nota:"")}" placeholder="es. Listino invernale, Happy hour…">`,
-  m => {
-    const d = m.querySelector(".gD").value, t = m.querySelector(".gT").value;
-    if (!d || !t) return {err:"Scegli giorno e ora."};
-    const when = new Date(d + "T" + t);
-    if (isNaN(when)) return {err:"Data non valida."};
-    if (when.getTime() <= Date.now() + 60000) return {err:"Scegli un momento futuro."};
-    if (PROG.some(x => x !== p && Math.abs(Date.parse(x.quando) - when.getTime()) < 60000)) return {err:"C'è già una pianificazione a quell'ora."};
-    return {quando: when.toISOString(), nota: m.querySelector(".gN").value.trim()};
-  });
-}
-function chiediBase(){
-  const opz = [];
-  opz.push({k:"live", t:"Menù pubblicato ora", s:"Quello che i clienti vedono in questo momento"});
-  if (MODO.tipo==="live" && dirty) opz.push({k:"bozza", t:"Le modifiche che stai facendo ora", s:"Non ancora salvate: verranno spostate nella pianificazione"});
-  if (MODO.tipo==="piano" && dirty) opz.push({k:"bozza", t:"La pianificazione che stai modificando, con le modifiche non salvate", s:breve(pianoCorrente().quando)});
-  inAttesa().forEach(p => opz.push({k:p.id, t:"Pianificazione del " + breve(p.quando), s:p.nota || "Senza promemoria"}));
-  if (opz.length === 1) return Promise.resolve("live");
-  return finestra(`<h4>Da dove parti?</h4><p>Scegli la versione del menù da usare come base per la nuova pianificazione.</p>` +
-    opz.map((o,i)=>`<label class="opt"><input type="radio" name="base" value="${esc(o.k)}" ${i===0?"checked":""}><span>${esc(o.t)}<small>${esc(o.s)}</small></span></label>`).join(""),
-    m => m.querySelector("input[name=base]:checked").value, "Avanti");
-}
-async function nuovaPianificazione(){
-  const base = await chiediBase(); if (!base) return;
-  let dati, nomeBase;
-  if (base === "live") { dati = clone(datiOnline() || LIVE_SNAPSHOT); nomeBase = "menù pubblicato"; }
-  else if (base === "bozza") { dati = pulisci(D); nomeBase = "modifiche in corso"; }
-  else { const b = PROG.find(x=>x.id===base); dati = clone(b.dati); nomeBase = "pianificazione del " + breve(b.quando); }
-  const r = await chiediGiornoOra("Quando va online?", "Base: " + nomeBase + ". Dopo potrai modificarla come preferisci.");
-  if (!r) return;
-  try {
-    const nuova = {id: Date.now().toString(36), quando: r.quando, nota: r.nota, creata: new Date().toISOString(), base: nomeBase, dati: pulisci(normalizza(dati))};
-    const lista = [...PROG, nuova].sort((a,b)=>Date.parse(a.quando)-Date.parse(b.quando));
-    SHA_P = await putJson(FILE_P, lista, SHA_P, "Nuova pianificazione " + r.quando.slice(0,16));
-    PROG = lista; chiudiPannello();
-    apriPiano(nuova.id, true);
-    toast("Pianificazione creata: ora modificala e premi Salva");
-  } catch(e) { erroreSalvataggio(e); }
-}
-function apriPiano(id, forza=false){
-  if (!forza && dirty && !confirm("Hai modifiche non salvate. Se continui andranno perse. Continuare?")) return;
-  const p = PROG.find(x=>x.id===id); if (!p) return;
-  D = normalizza(clone(p.dati)); MODO = {tipo:"piano", id};
-  window.scrollTo(0,0); render(); aggiornaModo(); setDirty(false); chiudiPannello();
-}
-async function tornaLive(){
-  if (dirty && !confirm("Hai modifiche non salvate. Uscire senza salvarle?")) return;
-  dirty = false; await carica(); LIVE_SNAPSHOT = clone(D); window.scrollTo(0,0); render(); aggiornaModo(); setDirty(false); chiudiPannello();
+async function scegliVersione(iniziale=false){
+  if (!iniziale && dirty && !confirm("Hai modifiche non salvate. Se cambi versione andranno perse. Continuare?")) return;
+  const coda = inAttesa();
+  let v = "live";
+  if (coda.length) {
+    v = await finestra(`<h4>Da quale versione parti?</h4><p>Scegli il menù da modificare.</p>` +
+      radio("ver", [{k:"live", t:"Versione pubblicata", s:"Quella che i clienti vedono adesso"}]) +
+      `<label class="l" style="margin-top:14px">Pianificazioni in coda</label>` +
+      radio("ver", coda.map(p => ({k:p.id, t:breve(p.quando), s:p.nota || "Senza promemoria"})), false),
+      m => scelto(m, "ver"), "Apri", !iniziale);
+    if (!v) return;
+  }
+  dirty = false; chiudiPannello();
+  if (v === "live") { if (!iniziale) { await carica(); LIVE_SNAPSHOT = clone(D); } MODO = {tipo:"live"}; }
+  else { const p = PROG.find(x=>x.id===v); D = normalizza(clone(p.dati)); MODO = {tipo:"piano", id:v}; }
+  window.scrollTo(0,0); render(); aggiornaModo(); setDirty(false);
 }
 
+/* =========================================================
+   PANNELLO PIANIFICAZIONI (elenco, anteprime, orari)
+   ========================================================= */
 function pannello(){
   chiudiPannello();
   const sh = document.createElement("div"); sh.className = "sheet"; sh.id = "sheet";
   const now = Date.now(), p = pianoCorrente();
   const lista = [...PROG].sort((a,b)=>Date.parse(a.quando)-Date.parse(b.quando));
-  let html = `<div class="in"><h3><span>Pianificazioni</span><button class="x" data-p="close">×</button></h3>
-    <p class="s">Ogni pianificazione è una versione completa del menù che va online da sola al giorno e all'ora indicati.</p>
-    <button class="bigbtn" data-p="new">+ Nuova pianificazione</button>
+  let html = `<div class="in"><h3><span>Versioni</span><button class="x" data-p="close">×</button></h3>
+    <p class="s">Per creare una pianificazione: modifica il menù, premi <b>Salva…</b> e scegli <b>Metti in pianificazione</b>.</p>
+    <button class="bigbtn" data-p="cambia">Cambia versione da modificare</button>
     <div class="day">Adesso</div>
-    <div class="pl cur"><div class="h"><span class="ora">Online</span><span class="nt">Menù pubblicato ora</span></div>
-      <div class="acts"><button class="pri" data-p="prev-live">Anteprima</button>${p?'<button data-p="live">Modifica</button>':'<button disabled>In modifica ora</button>'}</div></div>`;
+    <div class="pl cur"><div class="h"><span class="ora">Online</span><span class="nt">Versione pubblicata</span></div>
+      ${!p?'<div class="sub2"><b>in modifica ora</b></div>':''}
+      <div class="acts"><button class="pri" data-p="prev-live">Anteprima</button></div></div>`;
   let ultimoGiorno = "";
   lista.forEach(x => {
     const g = giorno(x.quando), passata = Date.parse(x.quando) <= now, aperta = p && p.id===x.id;
     if (g !== ultimoGiorno) { html += `<div class="day">${esc(g)}</div>`; ultimoGiorno = g; }
     html += `<div class="pl ${passata?'past':''}">
       <div class="h"><span class="ora">${hmOf(new Date(x.quando))}</span><span class="nt">${esc(x.nota||"Senza promemoria")}</span></div>
-      <div class="sub2">${passata?"Già andata online":"In attesa"}${x.base?" · base: "+esc(x.base):""}${aperta?" · <b>in modifica ora</b>":""}</div>
+      <div class="sub2">${passata?"Già andata online":"In coda"}${aperta?" · <b>in modifica ora</b>":""}</div>
       <div class="acts"><button class="pri" data-p="prev:${esc(x.id)}">Anteprima</button>
-        ${passata?"":`<button data-p="edit:${esc(x.id)}" ${aperta?"disabled":""}>Modifica</button><button data-p="date:${esc(x.id)}">Cambia orario</button>`}
+        ${passata?"":`<button data-p="date:${esc(x.id)}">Cambia orario</button>`}
         <button class="del" data-p="del:${esc(x.id)}">Elimina</button></div></div>`;
   });
-  if (!lista.length) html += `<p class="s" style="text-align:center;margin-top:16px">Nessuna modifica pianificata.</p>`;
+  if (!lista.length) html += `<p class="s" style="text-align:center;margin-top:16px">Nessuna pianificazione in coda.</p>`;
   html += `<button class="linkbtn" data-p="logout">Esci da questo telefono</button></div>`;
   sh.innerHTML = html;
   document.body.appendChild(sh);
@@ -749,13 +768,11 @@ function pannello(){
     const b = e.target.closest("[data-p]"); if (!b) return;
     const [cmd, id] = b.dataset.p.split(":"), x = id && PROG.find(q=>q.id===id);
     if (cmd==="close") chiudiPannello();
-    if (cmd==="new") nuovaPianificazione();
-    if (cmd==="live") tornaLive();
-    if (cmd==="prev-live") anteprima(MODO.tipo==="live" ? D : (datiOnline() || LIVE_SNAPSHOT), null, "Menù attuale");
+    if (cmd==="cambia") scegliVersione();
+    if (cmd==="prev-live") anteprima(MODO.tipo==="live" ? D : (datiOnline() || LIVE_SNAPSHOT), null, "Versione pubblicata");
     if (cmd==="prev") anteprima(p && p.id===id ? D : x.dati, x.quando, x.nota);
-    if (cmd==="edit") apriPiano(id);
     if (cmd==="date") {
-      const r = await chiediGiornoOra("Cambia orario", "Nuovo giorno e ora in cui questa versione va online.", x); if (!r) return;
+      const r = await chiediGiornoOra("Cambia orario", "Nuovo giorno e ora in cui questa versione va online.", x.quando, x.nota, x); if (!r) return;
       const old = {...x}; Object.assign(x, r); PROG.sort((a,b)=>Date.parse(a.quando)-Date.parse(b.quando));
       try { SHA_P = await putJson(FILE_P, PROG, SHA_P, "Cambio orario pianificazione"); toast("Orario aggiornato ✓"); aggiornaModo(); pannello(); }
       catch(err) { Object.assign(x, old); erroreSalvataggio(err); }
@@ -765,7 +782,8 @@ function pannello(){
       const restanti = PROG.filter(q=>q.id!==id);
       try {
         SHA_P = await putJson(FILE_P, restanti, SHA_P, "Eliminata pianificazione"); PROG = restanti; toast("Pianificazione eliminata");
-        if (p && p.id===id) { dirty=false; await tornaLive(); } else pannello();
+        if (p && p.id===id) { MODO = {tipo:"live"}; aggiornaModo(); setDirty(true); toast("Pianificazione eliminata: le modifiche restano qui, salvale se vuoi"); }
+        pannello();
       } catch(err) { erroreSalvataggio(err); }
     }
     if (cmd==="logout" && confirm("Togliere la chiave da questo telefono?")) { store.del(); dirty=false; location.reload(); }

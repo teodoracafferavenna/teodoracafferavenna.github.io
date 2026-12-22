@@ -23,6 +23,5 @@ Su ogni telefono: aprire `/admin.html`, incollare la chiave, Entra. Resta salvat
 Per bloccare l'accesso: eliminare il token da GitHub (stessa pagina) e crearne uno nuovo.
 
 ## Modifiche pianificate
-In gestione: Pianificazioni → + Nuova pianificazione → scegli la base (menù pubblicato, una pianificazione in coda o le modifiche in corso) → giorno e ora → modifica → Salva pianificazione.
-Le versioni in coda stanno in `programmati.json` (creato in automatico). Il sito, a ogni apertura, mostra l'ultima già scattata se più recente dell'ultima pubblicazione diretta.
+All apertura si sceglie la versione di partenza (pubblicata o una in coda); con "Salva…" si sceglie "Pubblica subito" o "Metti in pianificazione" (stesso giorno e ora di una esistente = avviso e sovrascrittura). Le versioni in coda stanno in `programmati.json`.
 Nota: `programmati.json` è pubblico come il resto del repository.
