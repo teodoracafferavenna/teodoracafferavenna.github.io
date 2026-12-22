@@ -51,6 +51,56 @@
       "dal": "",
       "al": "",
       "giorni": []
+    },
+    {
+      "attiva": true,
+      "titolo": "Universitari",
+      "etichetta": "",
+      "voci": [
+        {
+          "nome": "Caffè",
+          "prezzi": [
+            "1"
+          ],
+          "nota": ""
+        },
+        {
+          "nome": "Ciccolata calda",
+          "prezzi": [
+            "3"
+          ],
+          "nota": ""
+        }
+      ],
+      "nota": "",
+      "dal": "",
+      "al": "",
+      "giorni": []
+    },
+    {
+      "attiva": true,
+      "titolo": "Apertivo di laurea",
+      "etichetta": "",
+      "voci": [
+        {
+          "nome": "1 Caraffa di Spritz",
+          "prezzi": [
+            "10"
+          ],
+          "nota": ""
+        },
+        {
+          "nome": "3 Caraffe di Spirtz",
+          "prezzi": [
+            "20"
+          ],
+          "nota": ""
+        }
+      ],
+      "nota": "",
+      "dal": "",
+      "al": "",
+      "giorni": []
     }
   ],
   "eventi": [
@@ -618,5 +668,6 @@
         }
       ]
     }
-  ]
+  ],
+  "aggiornato": "2026-12-22T08:19:55.233Z"
 }
