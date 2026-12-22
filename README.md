@@ -21,3 +21,8 @@ Creazione (dall'account teodoracafferavenna):
 
 Su ogni telefono: aprire `/admin.html`, incollare la chiave, Entra. Resta salvata sul telefono.
 Per bloccare l'accesso: eliminare il token da GitHub (stessa pagina) e crearne uno nuovo.
+
+## Modifiche pianificate
+In gestione: Pianificazioni → + Nuova pianificazione → scegli la base (menù pubblicato, una pianificazione in coda o le modifiche in corso) → giorno e ora → modifica → Salva pianificazione.
+Le versioni in coda stanno in `programmati.json` (creato in automatico). Il sito, a ogni apertura, mostra l'ultima già scattata se più recente dell'ultima pubblicazione diretta.
+Nota: `programmati.json` è pubblico come il resto del repository.
