@@ -271,7 +271,7 @@
             {
               "nome": "Moretti",
               "prezzi": [
-                "2,5"
+                "3"
               ],
               "nota": ""
             },
@@ -305,7 +305,7 @@
             {
               "nome": "Moretti · Forst · Peroni",
               "prezzi": [
-                "4"
+                "5"
               ],
               "nota": ""
             }
@@ -554,7 +554,7 @@
             {
               "nome": "Tè · Infusi · Camomilla",
               "prezzi": [
-                "1,5"
+                "2"
               ],
               "nota": ""
             },
@@ -669,5 +669,5 @@
       ]
     }
   ],
-  "aggiornato": "2026-12-22T08:19:55.233Z"
+  "aggiornato": "2026-12-28T16:35:05.894Z"
 }
