@@ -118,21 +118,21 @@
     {
       "attiva": true,
       "tipo": "Special del Mese",
-      "titolo": "Dicembre",
-      "quando": "Tutto il mese di dicembre",
+      "titolo": "Gennaio",
+      "quando": "Tutto il mese di Gennaio",
       "testo": "",
-      "immagine": "img/il-bizantino.jpg",
+      "immagine": "img/eventi/2026-12-22-dicembre-pmod.jpg",
       "voci": [
         {
-          "nome": "Il Bizantino",
+          "nome": "La Furia di Foca",
           "prezzi": [
             "5"
           ],
-          "nota": "Jack Daniel's · Vodka alla fragola · Succo d'arancia · Lime"
+          "nota": "Prosecco · Limoncello · Blue curacao · Vodka · Sambuca · Fiori di Sambuco"
         }
       ],
       "dal": "",
-      "fino_al": "2026-12-31"
+      "fino_al": "2027-01-31"
     }
   ],
   "menu": [
@@ -193,6 +193,13 @@
                 "6"
               ],
               "nota": ""
+            },
+            {
+              "nome": "Il Bizantino",
+              "prezzi": [
+                "7"
+              ],
+              "nota": "Jack Daniel's · Vodka alla fragola · Succo d'arancia · Lime"
             },
             {
               "nome": "Quattro Bianchi",
@@ -669,5 +676,5 @@
       ]
     }
   ],
-  "aggiornato": "2026-12-28T16:35:05.894Z"
+  "aggiornato": "2027-01-02T14:06:41.108Z"
 }
